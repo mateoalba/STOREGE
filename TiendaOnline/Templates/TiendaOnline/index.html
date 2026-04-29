@@ -1,0 +1,145 @@
+{% extends 'TiendaOnline/base.html' %}
+{% load static %}
+
+{% block title %}Inicio - Tienda Online{% endblock %}
+
+{% block content %}
+<style>
+/* Flechas invisibles por defecto */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Mostrar flechas cuando el cursor está sobre la tarjeta */
+.card:hover .carousel-control-prev-icon,
+.card:hover .carousel-control-next-icon {
+    opacity: 1;
+}
+
+/* Transición suave y elegante para el carrusel */
+.carousel-item {
+  transition: transform 1s ease-in-out;
+}
+.carousel-item-next.carousel-item-left,
+.carousel-item-prev.carousel-item-right {
+  transform: translateX(0);
+  opacity: 1;
+  filter: brightness(0.9);
+}
+.carousel-item-left,
+.carousel-item-right {
+  opacity: 0.7;
+  filter: brightness(0.8);
+  transform: scale(0.95);
+  transition: transform 1s ease-in-out, opacity 1s ease-in-out, filter 1s ease-in-out;
+}
+
+/* Ajuste para que la imagen del carousel no pierda calidad */
+.carousel-item img {
+    max-height: 200px;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+/* Botón de carrito flotante */
+  .floating-cart-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1050;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #28a745;
+    color: white;
+    font-size: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    text-decoration: none;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .floating-cart-btn:hover {
+    background-color: #218838;
+    transform: scale(1.05);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+  }
+
+</style>
+
+
+
+<div class="container py-4">
+    <h2 class="text-center mb-5 d-flex justify-content-center align-items-center gap-3">
+        <img src="{% static 'TiendaOnline/images/logo.png' %}" alt="Logo" class="rounded-circle" width="80" height="80">
+        Bienvenido a <strong>STOREGE</strong>
+    </h2>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+        {% for product in products %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+
+                    <div id="carouselProduct{{ forloop.counter }}" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+                        <div class="carousel-inner">
+                            {% for image in product.images.all %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                    <a href="{% url 'product_detail' product.id %}">
+                                        <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ product.name }}">
+                                    </a>
+                                </div>
+                            {% empty %}
+                                <div class="carousel-item active">
+                                    <a href="{% url 'product_detail' product.id %}">
+                                        <img src="{% static 'images/no-image.png' %}" class="d-block w-100" alt="Sin imagen">
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if product.images.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselProduct{{ forloop.counter }}" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Anterior</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselProduct{{ forloop.counter }}" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Siguiente</span>
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body text-center">
+                        <h5 class="card-title">
+                            <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
+                                {{ product.name }}
+                            </a>
+                        </h5>
+                        <p class="card-text fw-bold">{{ product.price }} $</p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 d-flex justify-content-around pb-3">
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-primary btn-sm">Ver detalle</a>
+                            <a href="{% url 'add_to_cart' product.id %}" class="btn btn-success btn-sm">
+                                🛒 Agregar al carrito
+                            </a>
+
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col">
+                <div class="alert alert-warning text-center w-100">No hay productos disponibles.</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+            <a href="{% url 'cart_view' %}" class="floating-cart-btn" title="Ver carrito">
+            <i class="bi bi-cart3"></i>
+            </a>
+    </div>
+</div>
+{% endblock %}

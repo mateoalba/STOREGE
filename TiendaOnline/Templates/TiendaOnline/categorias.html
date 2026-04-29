@@ -1,0 +1,82 @@
+{% extends 'TiendaOnline/base.html' %}
+{% load static %}
+{% block title %}Categorías{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-5 text-center">Categorías y Productos</h2>
+
+  <!-- Carousel de Categorías -->
+  <div id="categoriesCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      {% for group in grouped_categories %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+          <div class="d-flex justify-content-center gap-5 flex-wrap">
+            {% for category in group %}
+              <a href="{% url 'products_by_category' category.slug %}" class="text-decoration-none d-flex flex-column align-items-center" style="width: 160px;">
+                {% if category.banner %}
+                  <img src="{{ category.banner.url }}" alt="{{ category.name }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover; object-position: center; border: 3px solid #dee2e6;">
+                {% else %}
+                  <img src="{% static 'TiendaOnline/default-category.png' %}" alt="{{ category.name }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover; object-position: center; border: 3px solid #dee2e6;">
+                {% endif %}
+                <span class="fw-semibold text-center" style="color: #212529;">{{ category.name }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#categoriesCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#categoriesCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Siguiente</span>
+    </button>
+  </div>
+
+  <!-- Productos destacados -->
+  <h3 class="mb-4 text-center">Productos destacados</h3>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+    {% for product in random_products %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          {% with first_image=product.images.all|first %}
+            {% if first_image %}
+              <a href="{% url 'product_detail' product.id %}">
+                <img src="{{ first_image.image.url }}" class="card-img-top img-fluid" alt="{{ product.name }}" style="max-height: 200px; object-fit: contain;">
+              </a>
+            {% else %}
+              <a href="{% url 'product_detail' product.id %}">
+                <img src="{% static 'TiendaOnline/default-product.png' %}" class="card-img-top img-fluid" alt="Sin imagen" style="max-height: 200px; object-fit: contain;">
+              </a>
+            {% endif %}
+          {% endwith %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">
+              <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
+                {{ product.name }}
+              </a>
+            </h5>
+            <p class="fw-bold fs-5">${{ product.price }}</p>
+            <form method="post" action="{% url 'add_to_cart' product.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success mt-auto">Añadir al carrito</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center">No hay productos disponibles.</p>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-lg rounded-3 shadow-sm">
+      ← Seguir comprando
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'TiendaOnline/base.html' %}
+{% load static %}
+
+{% block title %}Actualizar Stock - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2>Actualizar Stock para: {{ product.name }}</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" action="{% url 'update_stock' product.id %}">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="quantity" class="form-label">Cantidad:</label>
+      <input type="number" class="form-control" name="quantity" id="quantity" min="1" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="action" class="form-label">Acción:</label>
+      <select class="form-select" name="action" id="action" required>
+        <option value="add">Agregar al stock</option>
+        <option value="remove">Quitar del stock</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+    <a href="{% url 'manage_stock' %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

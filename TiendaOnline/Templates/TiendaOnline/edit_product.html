@@ -1,0 +1,44 @@
+{% extends 'TiendaOnline/base.html' %}
+{% load static %}
+
+{% block title %}Editar Producto{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card p-4 shadow w-100" style="max-width: 700px;">
+    <h4 class="mb-4 text-center">Editar Producto</h4>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+
+      <!-- Campo personalizado para subir múltiples imágenes -->
+      <div class="mb-3">
+        <label for="id_images" class="form-label">Imágenes del producto</label>
+        <input type="file" name="images" id="id_images" class="form-control" multiple>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Guardar Cambios</button>
+    </form>
+
+    <!-- Mostrar imágenes actuales del producto -->
+    {% if product.images.all %}
+      <hr>
+      <h5 class="mt-4">Imágenes actuales:</h5>
+      <div class="row row-cols-2 row-cols-md-3 g-3 mt-2">
+        {% for image in product.images.all %}
+          <div class="col">
+            <div class="card border-0 shadow-sm">
+              <img src="{{ image.image.url }}" class="card-img-top rounded" style="height: 150px; object-fit: cover;" alt="Imagen de producto">
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <p class="text-center mt-4">
+      <a href="{% url 'manage_products' %}" class="btn btn-outline-secondary">← Volver a Gestión de Productos</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'TiendaOnline/base.html' %}
+
+{% block title %}Agregar Producto{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Agregar Nuevo Producto</h4>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Formulario del producto -->
+            <div class="mb-3">
+              {{ product_form.as_p }}
+
+              {% if product_form.non_field_errors %}
+                <div class="alert alert-danger">
+                  {{ product_form.non_field_errors }}
+                </div>
+              {% endif %}
+
+              {% for field in product_form %}
+                {% if field.errors %}
+                  <div class="alert alert-danger">
+                    {{ field.label }}: {{ field.errors|striptags }}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            <!-- Campo para subir varias imágenes -->
+            <div class="mb-3">
+              <label for="id_images" class="form-label">Imágenes del producto</label>
+              <input type="file" name="images" id="id_images" multiple class="form-control">
+
+              <div class="form-text">Puedes seleccionar varias imágenes (Ctrl + click o Shift + click).</div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-save"></i> Guardar
+              </button>
+              <a href="{% url 'manage_products' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver a la gestión de productos
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

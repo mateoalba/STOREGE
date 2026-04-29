@@ -1,0 +1,366 @@
+{% load static %}
+{% load custom_tags %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Tienda Online{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <!-- (Opcional) Tu CSS personalizado -->
+    <!-- <link rel="stylesheet" href="{% static 'TiendaOnline/styles.css' %}"> -->
+</head>
+<body style="background: linear-gradient(to bottom, #fff8e1 0%, #ffffff 100%); min-height: 100vh;">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'index' %}">STOREGE</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'categorias' %}">Categorías🏷️</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'productos' %}">Productos🛍️</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'cart_view' %}">Carrito🛒</a></li>
+
+            {% if user.is_authenticated and user|has_group:"Administrador" %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'gestion_home' %}">Gestión🗒️</a></li>
+            {% endif %}
+
+            {% if user.is_authenticated and user|has_group:"Bodega" %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'manage_stock' %}">Stock (Bodega)📦</a></li>
+            {% endif %}
+          </ul>
+
+           <!-- Barra de búsqueda estilizada -->
+<style>
+  .search-form {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin-right: 1rem;
+  }
+
+  .search-form input {
+    padding-left: 48px !important;
+    border-radius: 30px !important;
+    border: 1px solid #ced4da;
+    transition: all 0.3s ease;
+    height: 44px;
+    font-size: 0.95rem;
+  }
+
+  .search-form input:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    outline: none;
+  }
+
+  .search-form button {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6c757d;
+    font-size: 1.2rem;
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.3s ease;
+  }
+
+  .search-form button:hover {
+    color: #0d6efd;
+  }
+
+  @media (max-width: 576px) {
+    .search-form {
+      max-width: 100%;
+      margin-right: 0;
+    }
+  }
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.btn-floating {
+  animation: float 3s ease-in-out infinite;
+}
+</style>
+
+<!-- HTML -->
+<form method="get" action="{% url 'search_product' %}" class="search-form" role="search">
+  <button type="submit" aria-label="Buscar">
+    <i class="bi bi-search"></i>
+  </button>
+  <input
+    type="search"
+    name="q"
+    class="form-control"
+    placeholder="Buscar productos..."
+    aria-label="Buscar productos"
+    required
+  />
+</form>
+
+
+
+
+
+  <ul class="navbar-nav mb-0">
+    {% if user.is_authenticated %}
+      <li class="nav-item ms-3">
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+                </form>
+              </li>
+            {% else %}
+      <li class="nav-item ms-3">
+        <a class="nav-link text-light" href="{% url 'login' %}">Iniciar sesión</a>
+      </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+<!-- Mensajes Flash -->
+<div class="container mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+
+    <!-- Carrusel SOLO en la página de inicio -->
+    {% if is_index %}
+    <div id="carouselExampleIndicators" class="carousel slide mb-4" data-bs-ride="carousel">
+
+    <!-- Botón "Más vendido" dentro del carrusel -->
+    <a href="{% url 'productos' %}" 
+       class="btn btn-danger position-absolute top-0 start-0 m-3 shadow rounded-pill px-3 py-2 fw-bold z-3 btn-floating" 
+       style="font-size: 0.95rem;">
+      🔥 Más vendido
+    </a>
+
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
+      </div>
+      <div class="carousel-inner rounded">
+        <div class="carousel-item active">
+          <img src="{% static 'TiendaOnline/images/slider1.jpg' %}" class="d-block w-100" alt="Descuento 1" style="max-height: 400px; object-fit: cover;">
+          <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+            <h5>Descuento de Verano</h5>
+            <p>¡Hasta 50% en productos seleccionados!</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="{% static 'TiendaOnline/images/slider2.jpg' %}" class="d-block w-100" alt="Nuevo producto" style="max-height: 400px; object-fit: cover;">
+          <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+            <h5>Nuevos Productos</h5>
+            <p>Explora las últimas novedades en nuestra tienda.</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="{% static 'TiendaOnline/images/slider3.jpg' %}" class="d-block w-100" alt="Oferta especial" style="max-height: 400px; object-fit: cover;">
+          <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+            <h5>Oferta Especial</h5>
+            <p>¡Solo por tiempo limitado!</p>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Siguiente</span>
+      </button>
+    </div>
+    {% endif %}
+
+    <!-- Contenido principal -->
+    <main class="container my-4">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+<!-- FOOTER ESTILO AMAZON -->
+{% load static %}
+
+<footer class="bg-dark text-white mt-auto pt-5">
+  <div class="container">
+    <div class="row row-cols-2 row-cols-md-4 text-start">
+      <div class="col mb-3">
+        <h5 class="fw-bold">Conócenos</h5>
+        <ul class="list-unstyled">
+          <li><a href="#" class="text-white-50 text-decoration-none">Trabaja en STOREGE</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Blog</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Acerca de nosotros</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Relaciones con inversionistas</a></li>
+        </ul>
+      </div>
+      <div class="col mb-3">
+        <h5 class="fw-bold">Gana Dinero con Nosotros</h5>
+        <ul class="list-unstyled">
+          <li><a href="#" class="text-white-50 text-decoration-none">Vende tus productos</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Programa de Afiliados</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Publica un libro</a></li>
+        </ul>
+      </div>
+      <div class="col mb-3">
+        <h5 class="fw-bold">Métodos de Pago</h5>
+        <ul class="list-unstyled">
+          <li><a href="#" class="text-white-50 text-decoration-none">Recarga tu saldo</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Compra con puntos</a></li>
+        </ul>
+      </div>
+      <div class="col mb-3">
+        <h5 class="fw-bold">¿Necesitas Ayuda?</h5>
+        <ul class="list-unstyled">
+          <li><a href="#" class="text-white-50 text-decoration-none">Tu cuenta</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Tus pedidos</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Devoluciones y reemplazos</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="text-center my-3">
+      <a href="{% url 'index' %}">
+        <img
+          src="{% static 'TiendaOnline/images/logo.png' %}"
+          alt="Logo STOREGE"
+          width="90"
+          style="border-radius: 50%; object-fit: cover;"
+        />
+      </a>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 pb-4">
+      <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#languageModal">🌐 Español</button>
+      <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#currencyModal">💵 USD - Dólar estadounidense</button>
+      <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#countryModal">🇺🇸 Estados Unidos</button>
+    </div>
+  </div>
+
+  <div class="text-center text-white-50 py-3 border-top border-secondary">
+    &copy; {{ current_year }} STOREGE. Todos los derechos reservados.
+  </div>
+</footer>
+
+<!-- Modal para idioma -->
+<div class="modal fade" id="languageModal" tabindex="-1" aria-labelledby="languageModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="languageForm">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title" id="languageModalLabel">Selecciona un idioma</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <select class="form-select" name="language" id="languageSelect" required>
+            <option value="es" selected>Español</option>
+            <option value="en">Inglés</option>
+            <option value="fr">Francés</option>
+            <!-- Agrega más idiomas aquí -->
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal para moneda -->
+<div class="modal fade" id="currencyModal" tabindex="-1" aria-labelledby="currencyModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="currencyForm">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title" id="currencyModalLabel">Selecciona una moneda</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <select class="form-select" name="currency" id="currencySelect" required>
+            <option value="USD" selected>Dólar Estadounidense (USD)</option>
+            <option value="EUR">Euro (EUR)</option>
+            <option value="MXN">Peso mexicano (MXN)</option>
+            <!-- Agrega más monedas aquí -->
+          </select>
+
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal para país -->
+<div class="modal fade" id="countryModal" tabindex="-1" aria-labelledby="countryModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="countryForm">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title" id="countryModalLabel">Selecciona un país</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <select class="form-select" name="country" id="countrySelect" required>
+            <option value="US" selected>Ecuador</option>
+            <option value="MX">México</option>
+            <option value="ES">España</option>
+            <option value="ES">Estados Unidos</option>
+            <!-- Agrega más países aquí -->
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Aquí puedes agregar futuros scripts si los necesitas
+  });
+</script>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+

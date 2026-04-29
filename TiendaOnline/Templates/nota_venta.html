@@ -1,0 +1,50 @@
+{% extends 'TiendaOnline/base.html' %}
+{% block title %}Nota de Venta{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h1>🎉 ¡Gracias por tu compra, {{ order.user.username }}!</h1>
+        <p><strong>Pedido #{{ order.id }}</strong></p>
+        <p><strong>Fecha:</strong> {{ order.created_at|date:"d/m/Y H:i" }}</p>
+        <p><strong>Teléfono:</strong> {{ order.telefono }}</p>
+        <p><strong>Cédula:</strong> {{ order.cedula }}</p>
+        <p><strong>Dirección:</strong> {{ order.direccion }}</p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="card-title mb-3">🧾 Resumen del Pedido</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario (€)</th>
+                            <th>Total (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.product.price }}</td>
+                            <td>{{ item.subtotal|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="h5 mt-4 text-end"><strong>Total del pedido:</strong> {{ order.total|floatformat:2 }} €</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+        <a href="{% url 'product_list' %}" class="btn btn-outline-primary">🛍️ Seguir Comprando</a>
+        <button class="btn btn-success" onclick="window.print()">🖨️ Imprimir Nota</button>
+    </div>
+</div>
+{% endblock %}

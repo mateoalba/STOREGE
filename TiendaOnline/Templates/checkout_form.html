@@ -1,0 +1,54 @@
+{% extends 'TiendaOnline/base.html' %}
+{% load widget_tweaks %}
+{% block title %}Finalizar Compra{% endblock %}
+
+{% block content %}
+<div class="container my-5" style="max-width: 600px;">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-body p-5">
+            <h2 class="card-title mb-4 text-primary fw-bold">📝 Información de envío</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="id_telefono" class="form-label fw-semibold">📞 Teléfono</label>
+                    {{ form.telefono|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                </div>
+                <div class="mb-4">
+                    <label for="id_cedula" class="form-label fw-semibold">🆔 Cédula</label>
+                    {{ form.cedula|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                </div>
+                <div class="mb-4">
+                    <label for="id_direccion" class="form-label fw-semibold">📦 Dirección</label>
+                    {{ form.direccion|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                </div>
+
+                <hr class="my-5">
+
+                <h3 class="mb-4 text-primary fw-bold">💳 Información de pago</h3>
+                <div class="mb-4">
+                    <label for="id_nombre_tarjeta" class="form-label fw-semibold">Nombre en la tarjeta</label>
+                    {{ form.nombre_tarjeta|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                </div>
+                <div class="mb-4">
+                    <label for="id_numero_tarjeta" class="form-label fw-semibold">Número de tarjeta</label>
+                    {{ form.numero_tarjeta|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                </div>
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <label for="id_fecha_expiracion" class="form-label fw-semibold">Fecha de expiración</label>
+                        {{ form.fecha_expiracion|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                    </div>
+                    <div class="col-6">
+                        <label for="id_cvv" class="form-label fw-semibold">CVV</label>
+                        {{ form.cvv|add_class:"form-control form-control-lg shadow-sm rounded-3" }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm rounded-3">
+                    ✅ Confirmar Compra
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

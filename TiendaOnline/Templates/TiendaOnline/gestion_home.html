@@ -1,0 +1,19 @@
+{% extends 'TiendaOnline/base.html' %}
+
+{% block title %}Gestión de Productos y Categorías{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4 text-center">Gestión</h2>
+
+    <div class="d-grid gap-3 col-6 mx-auto">
+        <a href="{% url 'manage_products' %}" class="btn btn-primary btn-lg">Gestionar Productos 🛍️</a>
+        <a href="{% url 'manage_categories' %}" class="btn btn-primary btn-lg">Gestionar Categorías 🏷️</a>
+        <a href="{% url 'manage_user_roles' %}" class="btn btn-dark btn-lg">Gestionar Roles 👤</a>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-lg">← Volver al inicio</a>
+    </div>
+</div>
+{% endblock %}

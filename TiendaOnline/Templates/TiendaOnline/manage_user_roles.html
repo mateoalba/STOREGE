@@ -1,0 +1,68 @@
+{% extends 'TiendaOnline/base.html' %}
+{% load static %}
+
+{% block title %}Gestión de Usuarios y Roles{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">Gestionar Usuarios y Roles</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" id="user-group-form" class="mb-4">
+    {% csrf_token %}
+    <div class="mb-3">
+      {{ form.user.label_tag }}
+      {{ form.user }}
+    </div>
+
+    <div>
+      <label>Grupos (Roles):</label>
+      <div class="form-check">
+        {% for checkbox in form.groups %}
+          <div class="form-check">
+            {{ checkbox.tag }}
+            {{ checkbox.choice_label }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Actualizar Roles</button>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const userSelect = document.getElementById('user-select');
+  const checkboxes = document.querySelectorAll('.group-checkbox input[type="checkbox"]');
+
+  userSelect.addEventListener('change', () => {
+    const userId = userSelect.value;
+    if (!userId) {
+      checkboxes.forEach(cb => cb.checked = false);
+      return;
+    }
+
+    fetch(`/get-user-roles/${userId}/`)
+      .then(response => response.json())
+      .then(data => {
+        checkboxes.forEach(cb => {
+          cb.checked = data.groups.includes(cb.value);
+        });
+      })
+      .catch(error => {
+        console.error('Error al cargar roles:', error);
+      });
+  });
+
+  if(userSelect.value) {
+    userSelect.dispatchEvent(new Event('change'));
+  }
+});
+</script>
+{% endblock %}

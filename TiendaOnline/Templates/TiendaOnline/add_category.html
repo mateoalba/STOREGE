@@ -1,0 +1,62 @@
+{% extends 'TiendaOnline/base.html' %}
+
+{% block title %}Agregar Categoría{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Agregar Nueva Categoría</h4>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.name.label_tag }} {{ form.name }}
+            {{ form.description.label_tag }} {{ form.description }}
+
+            <div class="mb-3">
+              <label for="id_banner" class="form-label">Banner:</label>
+              <input type="file" name="banner" id="id_banner" class="form-control">
+              <div class="mt-3 text-center">
+                <img id="preview_banner" src="#" alt="Vista previa" class="img-fluid rounded shadow d-none" style="max-height: 200px;">
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-save"></i> Guardar Categoría
+              </button>
+              <a href="{% url 'manage_categories' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver a Gestionar Categorías
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const bannerInput = document.getElementById('id_banner');
+  const preview = document.getElementById('preview_banner');
+
+  bannerInput.addEventListener('change', function () {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        preview.src = e.target.result;
+        preview.classList.remove('d-none');
+      };
+      reader.readAsDataURL(file);
+    } else {
+      preview.classList.add('d-none');
+      preview.src = '#';
+    }
+  });
+</script>
+{% endblock %}
